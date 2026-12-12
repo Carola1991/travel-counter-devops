@@ -6,7 +6,7 @@ The project is developed in **pure JavaScript**, containerized with **Docker**, 
 
 ---
 
->  **Link to the online application:** 
+>  **Link to the online application:** https://carola1991.github.io/travel-counter-devops/
 
 ---
 
