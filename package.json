@@ -1,0 +1,19 @@
+{
+  "name": "travel-counter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Travel-themed counter in pure JavaScript, with a full DevOps cycle",
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "test": "node --test backend/server.test.js",
+    "verify:secrets": "bash scripts/verify-secrets.sh"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.15.0",
+    "eslint": "^9.15.0",
+    "globals": "^15.12.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

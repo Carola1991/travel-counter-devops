@@ -1,0 +1,12 @@
+# Development only: Compose loads this file automatically next to docker-compose.yml.
+# It mounts the source code so edits show up on refresh, and restarts the back end on changes.
+# Staging and CI ignore it:  docker compose -f docker-compose.yml up
+services:
+  frontend:
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./assets:/usr/share/nginx/html/assets:ro
+  backend:
+    volumes:
+      - ./backend/server.js:/app/server.js:ro
+    command: ["node", "--watch", "server.js"]

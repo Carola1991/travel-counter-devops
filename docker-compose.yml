@@ -1,0 +1,34 @@
+# Local environment: front end (nginx) + back end (Node).
+# Variables come from .env (never committed). Start with:  docker compose up --build
+name: travel-counter
+
+services:
+  backend:
+    build: ./backend
+    image: travel-counter-backend:${APP_VERSION:-local}
+    environment:
+      PORT: "3000"
+      APP_ENV: ${APP_ENV:-development}
+      APP_VERSION: ${APP_VERSION:-local}
+      ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-http://localhost:8080}
+      API_TOKEN: "${API_TOKEN:?API_TOKEN is missing - copy .env.example to .env and set it}"
+    ports:
+      - "${BACKEND_PORT:-3000}:3000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: travel-counter-frontend:${APP_VERSION:-local}
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      APP_VERSION: ${APP_VERSION:-local}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_SDK_VERSION: ${SENTRY_SDK_VERSION:-8.33.1}
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

@@ -1,0 +1,125 @@
+name: CI/CD pipeline
+
+# CI runs on every push to main and on pull requests targeting main.
+# The deploy job only runs for pushes to main, and only if every CI job passed.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets-scan:
+    name: Secrets separation check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history, to verify no .env was ever committed
+      - name: Verify secrets are separated from the repository
+        run: bash scripts/verify-secrets.sh
+
+  lint:
+    name: Lint (ESLint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - name: Run ESLint (any error or warning fails the pipeline)
+        run: npm run lint
+
+  backend-tests:
+    name: Back end tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run tests
+        run: npm test
+
+  container:
+    name: Docker build + staging smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build front end image
+        run: docker build -t travel-counter-frontend:${{ github.sha }} .
+      - name: Build back end image
+        run: docker build -t travel-counter-backend:${{ github.sha }} ./backend
+      - name: Start the staging stack (docker-compose.yml only, no development override)
+        env:
+          APP_ENV: staging
+          APP_VERSION: ${{ github.sha }}
+        run: |
+          API_TOKEN="$(openssl rand -hex 24)"
+          echo "::add-mask::$API_TOKEN"   # generated values are not masked automatically
+          echo "API_TOKEN=$API_TOKEN" >> "$GITHUB_ENV"
+          export API_TOKEN
+          docker compose -f docker-compose.yml up -d --wait
+      - name: Smoke test the running containers
+        run: |
+          bash scripts/smoke-test.sh http://localhost:8080 "Travel counter"
+          curl -fsS http://localhost:8080/healthz
+          curl -fsS http://localhost:8080/config.js | grep -q 'environment: "staging"'
+          curl -fsS http://localhost:3000/health
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/secure-ping)" = "401"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $API_TOKEN" http://localhost:3000/api/secure-ping)" = "200"
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose -f docker-compose.yml logs --no-color
+      - name: Stop the stack
+        if: always()
+        run: docker compose -f docker-compose.yml down -v
+
+  deploy:
+    name: Deploy to GitHub Pages (production)
+    needs: [secrets-scan, lint, backend-tests, container]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Assemble the site and generate the runtime config
+        env:
+          APP_ENV: production
+          APP_VERSION: ${{ github.sha }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          cp -r assets _site/assets
+          rm -rf _site/assets/screenshots
+          touch _site/.nojekyll
+          sh scripts/generate-config.sh _site/config.js   # prints only whether Sentry is enabled
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Smoke test the public URL
+        run: |
+          URL="${{ steps.deployment.outputs.page_url }}"
+          bash scripts/smoke-test.sh "$URL" "Travel counter" 20
+          curl -fsS "${URL%/}/config.js" | grep -q 'environment: "production"'

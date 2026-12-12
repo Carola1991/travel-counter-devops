@@ -1,0 +1,6 @@
+# Shell scripts must keep LF endings, otherwise they break inside Linux containers
+*.sh text eol=lf
+
+# .dockerignore must keep LF endings too
+.dockerignore text eol=lf
+.gitignore text eol=lf

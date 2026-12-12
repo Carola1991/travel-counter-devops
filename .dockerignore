@@ -1,0 +1,14 @@
+# Nothing secret or unnecessary may enter the image
+.env
+.env.*
+!.env.example
+.git
+.github
+node_modules
+backend
+scripts/verify-secrets.sh
+scripts/smoke-test.sh
+docker-compose*.yml
+Dockerfile
+README*.md
+assets/screenshots

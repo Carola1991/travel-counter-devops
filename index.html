@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Travels Counter</title>
+   <link rel="icon" href="assets/img/compass.jpg" type="image/jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <!-- Interface is built dynamically by assets/js/ui.js -->
+  <main id="app"></main>
+  
+  <!-- Runtime configuration (environment, Sentry DSN) and error tracking: loaded first -->
+  <script src="config.js"></script>
+  <script src="assets/js/monitoring.js"></script>
+
+  <!-- Load order: storage → logic → interface → startup -->
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/counter.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html> 

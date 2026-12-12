@@ -1,0 +1,233 @@
+/* Tokens */ 
+:root {
+  --sfondo-chiaro: #4cf089;
+  --sfondo: #25d964;
+  --sfondo-scuro: #17b84f;
+  --carta: #effdf4;
+  --carta-2: #d9f7e4;
+  --menta: #bbf7d0;
+  --foglia: #22c55e;
+  --medio: #16a34a;
+  --timbro: #15803d;
+  --foresta: #14532d;
+  --inchiostro: #052e16;
+  --font: "Sora", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem 1rem;
+  font-family: var(--font);
+  color: var(--inchiostro);
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255, 255, 255, .28) 0 12%, transparent 13%),
+    radial-gradient(circle at 85% 90%, rgba(5, 46, 22, .18) 0 18%, transparent 19%),
+    var(--sfondo);
+}
+
+/* Ticket */
+.ticket {
+  width: min(100%, 25rem);
+  filter: drop-shadow(0 14px 16px rgba(4, 60, 28, .35));
+}
+
+/* Main part: notches at the bottom corners */
+.ticket-principale {
+  background: var(--carta);
+  border-radius: 1.25rem 1.25rem 0 0;
+  overflow: hidden;
+  -webkit-mask:
+    radial-gradient(circle .85rem at 0 100%, #0000 98%, #000) left  / 51% 100% no-repeat,
+    radial-gradient(circle .85rem at 100% 100%, #0000 98%, #000) right / 51% 100% no-repeat;
+          mask:
+    radial-gradient(circle .85rem at 0 100%, #0000 98%, #000) left  / 51% 100% no-repeat,
+    radial-gradient(circle .85rem at 100% 100%, #0000 98%, #000) right / 51% 100% no-repeat;
+}
+
+/* Stub: notches at the top corners + perforation line */
+.ticket-tagliando {
+  position: relative;
+  background: var(--carta-2);
+  border-radius: 0 0 1.25rem 1.25rem;
+  padding: 1.4rem 1.4rem 1.1rem;
+  -webkit-mask:
+    radial-gradient(circle .85rem at 0 0, #0000 98%, #000) left  / 51% 100% no-repeat,
+    radial-gradient(circle .85rem at 100% 0, #0000 98%, #000) right / 51% 100% no-repeat;
+          mask:
+    radial-gradient(circle .85rem at 0 0, #0000 98%, #000) left  / 51% 100% no-repeat,
+    radial-gradient(circle .85rem at 100% 0, #0000 98%, #000) right / 51% 100% no-repeat;
+}
+.ticket-tagliando::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 1.6rem;
+  right: 1.6rem;
+  border-top: 3px dashed rgba(20, 83, 45, .4);
+}
+
+/* Header  */
+.ticket-testa {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .9rem 1.2rem;
+  background: var(--foresta);
+  color: var(--carta);
+}
+.ticket-testa img { width: 2.5rem; height: 2.5rem; object-fit: contain; }
+.marchio { display: flex; flex-direction: column; line-height: 1.1; }
+.titolo { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -.01em; }
+.badge {
+  margin-left: auto;
+  padding: .3rem .6rem;
+  font-size: .72rem;
+  font-weight: 600;
+  color: var(--menta);
+  border: 1.5px solid var(--menta);
+  border-radius: .4rem;
+  transform: rotate(3deg);
+}
+
+.striscia {
+  height: .5rem;
+  background: repeating-linear-gradient(135deg, var(--medio) 0 .75rem, var(--menta) .75rem 1.5rem);
+}
+
+/*  Body  */
+.ticket-corpo {
+  padding: 1.2rem 1.4rem 1.9rem;
+  text-align: center;
+}
+
+.campo { text-align: left; }
+.etichetta {
+  display: block;
+  margin-bottom: .2rem;
+  font-size: .72rem;
+  font-weight: 600;
+  color: var(--medio);
+}
+
+.nome-meta {
+  width: 100%;
+  padding: .35rem 0;
+  font: 600 clamp(.85rem, 3.9vw, 1rem) var(--font);
+  color: var(--inchiostro);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--menta);
+  text-overflow: ellipsis;
+}
+.nome-meta:focus { outline: none; border-color: var(--medio); }
+
+/*  Passport stamp */
+.timbro {
+  display: block;
+  width: 13.5rem;
+  max-width: 100%;
+  margin: .9rem auto .4rem;
+  color: var(--timbro);
+  transform: rotate(-8deg);
+  mix-blend-mode: multiply;
+}
+.timbro circle,
+.timbro rect { fill: none; stroke: currentColor; }
+.timbro .pieno { fill: currentColor; stroke: none; }
+.timbro text { fill: currentColor; font-family: var(--font); }
+.timbro .arco  { font-size: 14px; font-weight: 800; letter-spacing: 2.5px; }
+.timbro .data  { font-size: 9.5px; font-weight: 600; letter-spacing: 1px; }
+.timbro .valore {
+  font-size: 56px;
+  font-weight: 800;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.timbro .valore.scatto { animation: scatto .25s ease-out; }
+@keyframes scatto {
+  0%   { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+.campo-grado { text-align: center; margin-bottom: 1.1rem; }
+.grado {
+  margin: 0;
+  min-height: 1.6rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--foresta);
+}
+
+/*  Buttons */
+.comandi { display: flex; justify-content: center; gap: .9rem; }
+.btn-conta {
+  width: 6.2rem;
+  height: 4.4rem;
+  font: 600 2.6rem/1 var(--font);
+  color: var(--foresta);
+  background: var(--menta);
+  border: 0;
+  border-radius: 1.2rem;
+  box-shadow: 0 5px 0 #86d9a3;
+  cursor: pointer;
+  transition: transform .08s, box-shadow .08s;
+}
+.btn-conta.piu {
+  color: var(--carta);
+  background: var(--medio);
+  box-shadow: 0 5px 0 var(--foresta);
+}
+.btn-conta:hover:not(:disabled)  { transform: translateY(-2px); }
+.btn-conta:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 rgba(5, 46, 22, .5); }
+.btn-conta:disabled { opacity: .4; cursor: not-allowed; }
+
+/*  Stub */
+.opzioni {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
+.passo { display: flex; align-items: center; gap: .35rem; font-size: .8rem; font-weight: 600; }
+.passo span { margin-right: .15rem; }
+.passo button,
+.azzera {
+  padding: .35rem .7rem;
+  font: 600 .8rem var(--font);
+  color: var(--foresta);
+  background: transparent;
+  border: 1.5px solid var(--foresta);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.passo button[aria-pressed="true"] { color: var(--carta); background: var(--foresta); }
+.azzera:hover,
+.passo button:hover { background: var(--menta); }
+.passo button[aria-pressed="true"]:hover { background: var(--foresta); }
+
+.codice { margin-top: 1rem; }
+.barcode { display: block; width: 100%; height: 2.6rem; fill: var(--inchiostro); }
+.numero-biglietto {
+  display: block;
+  margin-top: .35rem;
+  font-size: .7rem;
+  font-weight: 600;
+  color: var(--foresta);
+  letter-spacing: .12em;
+  text-align: center;
+}
+
+.suggerimento { margin: .8rem 0 0; font-size: .72rem; text-align: center; color: var(--foresta); opacity: .8; }
+
+:focus-visible { outline: 3px solid var(--foresta); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .timbro .valore.scatto { animation: none; }
+  .btn-conta { transition: none; }
+}
